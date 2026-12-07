@@ -1,46 +1,66 @@
+
+/* ============================================================
+   GEOPARC — ROUTES DES NOTIFICATIONS
+   TYPES 1 À 72
+   ============================================================ */
+
 export interface NotificationRouteData {
-  id_notification?: number | null;
-  id_alarme?: number | null;
-  id_alarm?: number | null;
-  id_item?: number | null;
-  id_type?: number | null;
+  id_notification?: number | string | null;
+  id_type?: number | string | null;
+  id_item?: number | string | null;
+  id_alarme?: number | string | null;
+  id_alarm?: number | string | null;
+  type?: number | string | null;
 }
+
+const toPositiveId = (value: unknown): number => {
+  if (
+    value === null ||
+    value === undefined ||
+    String(value).trim() === ""
+  ) {
+    return 0;
+  }
+
+  const number = Number(value);
+
+  return Number.isSafeInteger(number) && number > 0
+    ? number
+    : 0;
+};
 
 export const getNotificationRoute = (
   notification: NotificationRouteData
 ): string => {
-  const type = Number(
-    notification.id_type || 0
+  const type = toPositiveId(
+    notification.id_type ?? notification.type
   );
 
-  const itemId = Number(
-    notification.id_item || 0
+  const itemId = toPositiveId(
+    notification.id_item
   );
 
-  const alarmId =
-    notification.id_alarme ??
-    notification.id_alarm ??
-    null;
+  const alarmId = toPositiveId(
+    notification.id_alarme ?? notification.id_alarm
+  );
 
   /* ============================================================
-     TYPES 1 → 8
-     ÉCHÉANCES
+     TYPES 1 À 8 — ÉCHÉANCES
      ============================================================ */
 
-  if (
-    type >= 1 &&
-    type <= 8
-  ) {
-    if (alarmId) {
+  if (type >= 1 && type <= 8) {
+    if (alarmId > 0) {
       return `/deadline/${alarmId}/${type}`;
     }
 
-    return `/deadline/${type}`;
+    // CORRECTION :
+    // Sans identifiant d'alarme, ouvrir la liste
+    // générale des échéances.
+    return "/deadline";
   }
 
   /* ============================================================
-     TYPE 9
-     SINISTRE VÉHICULE
+     TYPE 9 — SINISTRE VÉHICULE
      ============================================================ */
 
   if (type === 9) {
@@ -48,8 +68,7 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 10 → 14
-     HSE
+     TYPES 10 À 14 — HSE
      ============================================================ */
 
   if (type === 10) {
@@ -73,20 +92,15 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 15 → 21
-     MAINTENANCE / GMAO
+     TYPES 15 À 21 — MAINTENANCE
      ============================================================ */
 
-  if (type === 15) {
+  if (type === 15 || type === 17) {
     return "/servicing";
   }
 
-  if (type === 16) {
+  if (type === 16 || type === 21) {
     return "/garage";
-  }
-
-  if (type === 17) {
-    return "/servicing";
   }
 
   if (type === 18) {
@@ -101,19 +115,11 @@ export const getNotificationRoute = (
     return "/piece";
   }
 
-  if (type === 21) {
-    return "/garage";
-  }
-
   /* ============================================================
-     TYPES 22 → 26
-     MISSIONS
+     TYPES 22 À 26 — MISSIONS
      ============================================================ */
 
-  if (
-    type >= 22 &&
-    type <= 26
-  ) {
+  if (type >= 22 && type <= 26) {
     if (itemId > 0) {
       return `/mission-order-manage/edit/${itemId}`;
     }
@@ -122,14 +128,10 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 27 → 31
-     REPORTING
+     TYPES 27 À 31 — REPORTING
      ============================================================ */
 
-  if (
-    type >= 27 &&
-    type <= 31
-  ) {
+  if (type >= 27 && type <= 31) {
     if (itemId > 0) {
       return `/mission-report-manage/edit/${itemId}`;
     }
@@ -138,26 +140,19 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 32 → 36
-     DOCUMENTS
+     TYPES 32 À 36 — DOCUMENTS
+     Module spécialisé non confirmé dans App.tsx
      ============================================================ */
 
-  if (
-    type >= 32 &&
-    type <= 36
-  ) {
+  if (type >= 32 && type <= 36) {
     return "/notifications";
   }
 
   /* ============================================================
-     TYPES 37 → 38
-     CONDUCTEURS
+     TYPES 37 À 40 — CONDUCTEURS
      ============================================================ */
 
-  if (
-    type === 37 ||
-    type === 38
-  ) {
+  if (type >= 37 && type <= 40) {
     if (itemId > 0) {
       return `/driver/edit/${itemId}`;
     }
@@ -166,14 +161,10 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 39 → 40
-     AFFECTATION / DÉSAFFECTATION CONDUCTEUR
+     TYPES 41 À 45 — VÉHICULES
      ============================================================ */
 
-  if (
-    type === 39 ||
-    type === 40
-  ) {
+  if (type >= 41 && type <= 45) {
     if (itemId > 0) {
       return `/vehicle/edit/${itemId}`;
     }
@@ -182,81 +173,39 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 41 → 45
-     VÉHICULES
+     TYPES 46 À 47 — PARC
      ============================================================ */
 
-  if (
-    type === 41 ||
-    type === 42 ||
-    type === 44 ||
-    type === 45
-  ) {
-    if (itemId > 0) {
-      return `/vehicle/edit/${itemId}`;
-    }
-
-    return "/vehicles";
-  }
-
-  if (type === 43) {
-    return "/vehicles";
+  if (type >= 46 && type <= 47) {
+    return "/parks";
   }
 
   /* ============================================================
-     TYPES 46 → 47
-     PARC / GROUPE
+     TYPES 48 À 50 — CARBURANT
      ============================================================ */
 
-  if (
-    type === 46 ||
-    type === 47
-  ) {
-    if (itemId > 0) {
-      return `/vehicle/edit/${itemId}`;
-    }
-
-    return "/vehicles";
-  }
-
-  /* ============================================================
-     TYPES 48 → 50
-     CARBURANT
-     ============================================================ */
-
-  if (
-    type >= 48 &&
-    type <= 50
-  ) {
+  if (type >= 48 && type <= 50) {
     return "/fuel_management";
   }
 
   /* ============================================================
-     TYPES 51 → 54
-     STOCK
+     TYPES 51 À 54 — STOCK
      ============================================================ */
 
-  if (
-    type >= 51 &&
-    type <= 54
-  ) {
+  if (type >= 51 && type <= 54) {
     return "/piece_stock";
   }
 
   /* ============================================================
-     TYPES 55 → 59
-     ACHATS
+     TYPES 55 À 59 — ACHATS
      ============================================================ */
 
-  if (
-    type >= 55 &&
-    type <= 57
-  ) {
+  if (type >= 55 && type <= 57) {
     return "/Demandes_pieces";
   }
 
   if (type === 58) {
-    return "/Bon_Reception";
+    return "/bon-reception";
   }
 
   if (type === 59) {
@@ -264,75 +213,52 @@ export const getNotificationRoute = (
   }
 
   /* ============================================================
-     TYPES 60 → 61
-     CONTRATS
+     TYPES 60 À 61 — CONTRATS
      ============================================================ */
 
-  if (
-    type >= 60 &&
-    type <= 61
-  ) {
+  if (type >= 60 && type <= 61) {
     return "/contrat";
   }
 
   /* ============================================================
-     TYPES 62 → 63
-     ADMINISTRATIF
+     TYPES 62 À 63 — ADMINISTRATIF
      ============================================================ */
 
-  if (type === 62) {
+  if (type >= 62 && type <= 63) {
     return "/administratif";
   }
 
-  if (type === 63) {
-    return "/card-management";
-  }
-
   /* ============================================================
-     TYPE 64
-     UTILISATEUR
+     TYPES 64 À 65 — UTILISATEURS
+     Destination spécialisée non confirmée
      ============================================================ */
 
-  if (type === 64) {
+  if (type >= 64 && type <= 65) {
     return "/notifications";
   }
 
   /* ============================================================
-     TYPE 65
-     RÔLE MODIFIÉ
+     TYPES 66 À 67 — SÉCURITÉ
+     Destination spécialisée non confirmée
      ============================================================ */
 
-  if (type === 65) {
-    return "/role";
-  }
-
-  /* ============================================================
-     TYPES 66 → 67
-     SÉCURITÉ
-     ============================================================ */
-
-  if (
-    type >= 66 &&
-    type <= 67
-  ) {
+  if (type >= 66 && type <= 67) {
     return "/notifications";
   }
 
   /* ============================================================
-     TYPES 68 → 72
-     SYSTÈME
+     TYPES 68 À 72 — SYSTÈME
      ============================================================ */
 
-  if (
-    type >= 68 &&
-    type <= 72
-  ) {
+  if (type >= 68 && type <= 72) {
     return "/notifications";
   }
 
   /* ============================================================
-     TYPE INCONNU
+     ROUTE PAR DÉFAUT
      ============================================================ */
 
   return "/notifications";
 };
+
+export default getNotificationRoute;

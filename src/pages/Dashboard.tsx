@@ -196,9 +196,10 @@ export function Dashboard() {
             },
             body: bodyData,
             mode: "cors",
+            credentials: "include",
           }
         );
-        if (responseVehicles.ok) {
+        if (responseNotifications.ok) {
           const totalNotificationsData = await responseNotifications.json();
 
           setNotifications(totalNotificationsData);
