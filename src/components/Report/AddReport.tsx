@@ -1,3 +1,5 @@
+import type { ReportHistoryRow } from "./ReportHistoryTable";
+import MissionReportPanel from "./MissionReportPanel";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Badge,
@@ -26,6 +28,7 @@ interface AddReportProps {
   show: boolean;
   onHide: () => void;
   onSuccess: () => void;
+  onMissionCreated: (report: ReportHistoryRow) => void;
   useFakeMode?: boolean;
 }
 
@@ -190,6 +193,7 @@ const AddReport: React.FC<AddReportProps> = ({
   show,
   onHide,
   onSuccess,
+  onMissionCreated,
   useFakeMode = true,
 }) => {
   const [catalog, setCatalog] = useState<ReportCategory[]>([]);
@@ -413,7 +417,7 @@ const AddReport: React.FC<AddReportProps> = ({
                       : "Sélectionnez un rapport pour afficher les paramètres."}
                   </p>
                 </div>
-                {selectedReport && (
+                {selectedReport && selectedReport.report_key !== "missions_report" && (
                   <Badge className="report-selected-badge">
                     {selectedFields.length} paramètres
                   </Badge>
@@ -425,6 +429,12 @@ const AddReport: React.FC<AddReportProps> = ({
                   <FileBarChart size={22} />
                   <span>Aucun rapport sélectionné.</span>
                 </div>
+              ) : selectedReport.report_key === "missions_report" ? (
+                <MissionReportPanel onBusy={setLoading} onCreated={(report) => {
+                    onMissionCreated(report);
+                    onSuccess();
+                    onHide();
+                  }} />
               ) : (
                 <Form>
                   <Row>
@@ -488,7 +498,9 @@ const AddReport: React.FC<AddReportProps> = ({
 
           <Button
             className="report-generate-btn"
-            onClick={handleSave}
+            type={selectedReport?.report_key === "missions_report" ? "submit" : "button"}
+            form={selectedReport?.report_key === "missions_report" ? "mission-report-form" : undefined}
+            onClick={selectedReport?.report_key === "missions_report" ? undefined : handleSave}
             disabled={loading || !selectedReport}
           >
             {loading && <Loader2 size={16} className="report-spin-icon" />}

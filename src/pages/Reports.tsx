@@ -18,78 +18,8 @@ const backendUrl = process.env.REACT_APP_BACKEND_URL;
 
 const USE_FAKE_DATA = true;
 
-const fakeReports: ReportHistoryRow[] = [
-  {
-    id_report: 1023,
-    report_key: "fuel_monthly",
-    report_name: "Consommation mensuelle carburant",
-    category: "Carburants",
-    parameters_json: {
-      année: "2026",
-      "sous-parc": "Tous",
-      format: "Excel",
-    },
-    format: "Excel",
-    status: "completed",
-    file_url: null,
-    error_message: null,
-    created_at: "2026-02-12 10:07:00",
-    username: "GEOT",
-  },
-  {
-    id_report: 1011,
-    report_key: "driver_hse",
-    report_name: "Comportement conducteur HSE",
-    category: "Conducteurs",
-    parameters_json: {
-      véhicule: "102",
-      période: "Mois dernier",
-      format: "PDF",
-    },
-    format: "PDF",
-    status: "completed",
-    file_url: null,
-    error_message: null,
-    created_at: "2026-02-03 15:45:00",
-    username: "GEOT",
-  },
-  {
-    id_report: 1007,
-    report_key: "vehicle_monthly",
-    report_name: "Rapport mensuel véhicule",
-    category: "Véhicules",
-    parameters_json: {
-      année: "2025",
-      mois: "Décembre",
-      format: "Excel",
-    },
-    format: "Excel",
-    status: "failed",
-    file_url: null,
-    error_message: "Erreur de génération du fichier",
-    created_at: "2026-01-05 11:22:00",
-    username: "GEOT",
-  },
-  {
-    id_report: 999,
-    report_key: "budget_expenses",
-    report_name: "Budget & Dépenses",
-    category: "Budget",
-    parameters_json: {
-      année: "2026",
-      période: "Mensuel",
-      format: "PDF",
-    },
-    format: "PDF",
-    status: "completed",
-    file_url: null,
-    error_message: null,
-    created_at: "2026-01-28 09:10:00",
-    username: "GEOT",
-  },
-];
-
 const ReportsPage: React.FC = () => {
+  const [missionReports, setMissionReports] = useState<ReportHistoryRow[]>([]);
   const [reports, setReports] = useState<ReportHistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -117,7 +47,7 @@ const ReportsPage: React.FC = () => {
       setLoading(true);
 
       if (USE_FAKE_DATA) {
-        let list = [...fakeReports];
+        let list = [...missionReports];
 
         if (filterId.trim()) {
           const cleanId = filterId.trim().replace("#", "");
@@ -220,6 +150,7 @@ const ReportsPage: React.FC = () => {
     category,
     status,
     reloadKey,
+    missionReports,
   ]);
 
   useEffect(() => {
@@ -415,6 +346,7 @@ const ReportsPage: React.FC = () => {
         show={showAdd}
         onHide={() => setShowAdd(false)}
         onSuccess={refreshList}
+        onMissionCreated={(report) => setMissionReports((previous) => [report, ...previous])}
         useFakeMode={USE_FAKE_DATA}
       />
 
@@ -425,7 +357,7 @@ const ReportsPage: React.FC = () => {
           setShowView(false);
           setSelectedReportId(null);
         }}
-        fakeReports={fakeReports}
+        fakeReports={missionReports}
         useFakeMode={USE_FAKE_DATA}
       />
 
@@ -436,7 +368,12 @@ const ReportsPage: React.FC = () => {
           setShowDelete(false);
           setSelectedReportId(null);
         }}
-        onSuccess={refreshList}
+        onSuccess={() => {
+          const mission = missionReports.find((report) => report.id_report === selectedReportId);
+          if (mission?.file_url) URL.revokeObjectURL(mission.file_url);
+          setMissionReports((previous) => previous.filter((report) => report.id_report !== selectedReportId));
+          refreshList();
+        }}
         useFakeMode={USE_FAKE_DATA}
       />
     </div>
